@@ -16,7 +16,6 @@ class App {
   private userEmailInput: HTMLInputElement;
 
   constructor() {
-    console.log("Ініціалізація додатку...");
 
     this.libraryService = new LibraryService();
 
@@ -44,28 +43,18 @@ class App {
       "userEmail"
     ) as HTMLInputElement;
 
-    console.log("Елементи DOM знайдені:", {
-      bookList: !!this.bookList,
-      userList: !!this.userList,
-      addBookBtn: !!this.addBookBtn,
-      addUserBtn: !!this.addUserBtn,
-    });
-
     this.initializeEventListeners();
     this.renderBooks();
     this.renderUsers();
   }
 
   private initializeEventListeners(): void {
-    console.log("Ініціалізація обробників подій...");
 
     this.addBookBtn.addEventListener("click", () => {
-      console.log("Клік по кнопці додавання книги");
       this.handleAddBook();
     });
 
     this.addUserBtn.addEventListener("click", () => {
-      console.log("Клік по кнопці додавання користувача");
       this.handleAddUser();
     });
 
@@ -91,11 +80,7 @@ class App {
   }
 
   private handleAddBook(): void {
-    console.log("Додавання книги:", {
-      title: this.bookTitleInput.value,
-      author: this.bookAuthorInput.value,
-      year: this.bookYearInput.value,
-    });
+
 
     const validation = Validation.validateBook(
       this.bookTitleInput.value,
@@ -104,7 +89,6 @@ class App {
     );
 
     if (!validation.isValid) {
-      console.log("Помилки валідації книги:", validation.errors);
 
       if (validation.errors.some((e) => e.includes("Назва"))) {
         this.bookTitleInput.classList.add("is-invalid");
@@ -130,18 +114,18 @@ class App {
     this.libraryService.addBook(newBook);
     this.renderBooks();
 
-    this.bookTitleInput.value = "";
-    this.bookAuthorInput.value = "";
-    this.bookYearInput.value = "";
 
     Modal.showSuccessMessage(`Книгу "${newBook.title}" успішно додано!`);
+
+
+    setTimeout(() => {
+      this.bookTitleInput.value = "";
+      this.bookAuthorInput.value = "";
+      this.bookYearInput.value = "";
+    }, 100);
   }
 
   private handleAddUser(): void {
-    console.log("Додавання користувача:", {
-      name: this.userNameInput.value,
-      email: this.userEmailInput.value,
-    });
 
     const validation = Validation.validateUser(
       this.userNameInput.value,
@@ -149,7 +133,6 @@ class App {
     );
 
     if (!validation.isValid) {
-      console.log("Помилки валідації користувача:", validation.errors);
 
       if (validation.errors.some((e) => e.includes("Ім'я"))) {
         this.userNameInput.classList.add("is-invalid");
@@ -171,57 +154,64 @@ class App {
     this.libraryService.addUser(newUser);
     this.renderUsers();
 
-    this.userNameInput.value = "";
-    this.userEmailInput.value = "";
+
 
     Modal.showSuccessMessage(`Користувача "${newUser.name}" успішно додано!`);
+
+
+    setTimeout(() => {
+      this.userNameInput.value = "";
+      this.userEmailInput.value = "";
+    }, 100);
   }
 
-  private renderBooks(): void {
-    console.log("Рендеринг книг...");
+private renderBooks(): void {
     const books = this.libraryService.getAllBooks();
-    console.log("Знайдено книг:", books.length);
 
     if (books.length === 0) {
-      this.bookList.innerHTML =
-        '<div class="text-center text-muted">Немає книг у бібліотеці</div>';
-      return;
+        this.bookList.innerHTML = '<div class="text-center text-muted">Немає книг у бібліотеці</div>';
+        return;
     }
 
-    this.bookList.innerHTML = "";
-    books.forEach((book) => {
-      const bookElement = document.createElement("div");
-      bookElement.className = "card mb-3";
-      bookElement.innerHTML = `
-                <div class="card-body">
-                    <h5 class="card-title">${book.title}</h5>
-                    <p class="card-text">by ${book.author} (${book.year})</p>
+    this.bookList.innerHTML = '';
+    books.forEach(book => {
+        const bookInstance = book instanceof Book ? book : Book.fromObject(book);
+        
+        const bookElement = document.createElement('div');
+        bookElement.className = 'mb-3 h-100';
+        bookElement.innerHTML = `
+            <div class="d-flex flex-row align-items-center p-2 bg-light h-100">
+                <div class="flex-grow-1 w-25 text-start">
+                    <h5 class="card-title">${bookInstance.title}</h5>
+                </div>
+                <div class="flex-grow-1 w-25 text-start">
+                    <p class="card-text">by ${bookInstance.author} (${bookInstance.year})</p>
+                </div>
+                <div class="flex-grow-1 w-25 text-start">
                     <p class="card-text">
-                        <small class="text-${
-                          book.isBorrowed ? "danger" : "success"
-                        }">
-                            ${book.isBorrowed ? "Позичена" : "Доступна"}
+                        <small class="text-${bookInstance.isBorrowed ? 'danger' : 'success'}">
+                            ${bookInstance.isBorrowed ? 'Позичена' : 'Доступна'}
                         </small>
                     </p>
-                    <button class="btn ${
-                      book.isBorrowed ? "btn-success" : "btn-primary"
-                    }">
-                        ${book.isBorrowed ? "Повернути" : "Позичити"}
+                </div>
+                <div class="flex-grow-1 text-start">
+                    <button class="btn ${bookInstance.isBorrowed ? 'btn-success' : 'btn-primary'} ">
+                        ${bookInstance.isBorrowed ? 'Повернути' : 'Позичити'}
                     </button>
                 </div>
-            `;
+            </div>
+        `;
 
-      const button = bookElement.querySelector("button") as HTMLButtonElement;
-      button.addEventListener("click", () => this.handleBorrowReturn(book.id));
+        const button = bookElement.querySelector('button') as HTMLButtonElement;
+        button.addEventListener('click', () => this.handleBorrowReturn(bookInstance.id));
 
-      this.bookList.appendChild(bookElement);
+        this.bookList.appendChild(bookElement);
     });
-  }
+}
+
 
   private renderUsers(): void {
-    console.log("Рендеринг користувачів...");
     const users = this.libraryService.getAllUsers();
-    console.log("Знайдено користувачів:", users.length);
 
     if (users.length === 0) {
       this.userList.innerHTML =
@@ -232,19 +222,25 @@ class App {
     this.userList.innerHTML = "";
     users.forEach((user) => {
       const userElement = document.createElement("div");
-      userElement.className = "card mb-3";
+      userElement.className = "mb-3";
       userElement.innerHTML = `
-                <div class="card-body">
-                    <h5 class="card-title">${user.name}</h5>
-                    <p class="card-text">${user.email}</p>
-                    <p class="card-text">ID: ${user.id}</p>
-                    <p class="card-text">
+                <div class="d-flex flex-row align-items-center justify-content-between bg-light p-2">
+                    <div class="flex-grow-1 text-start" style="width: 33.33%;">
+                        <h5 class="card-title">${user.name}</h5>
+                    </div>
+                    <div class="flex-grow-1 text-start" style="width: 33.33%;">
+                        <p class="card-text">${user.email}</p>
+                    </div>
+                    <div class="flex-grow-1 text-start" style="width: 33.33%;">
+                        <p class="card-text">ID: ${user.id}</p>
+                    </div>
+                    <div class="flex-shrink-0 text-start" style="width: 33.33%;">
                         <span class="badge bg-${
                           user.borrowedBooks.length >= 3 ? "danger" : "success"
                         }">
                             Позичено книг: ${user.borrowedBooks.length}/3
                         </span>
-                    </p>
+                    </div>
                 </div>
             `;
 
@@ -252,48 +248,54 @@ class App {
     });
   }
 
-  private async handleBorrowReturn(bookId: string): Promise<void> {
+private async handleBorrowReturn(bookId: string): Promise<void> {
     const book = this.libraryService.getBook(bookId);
-    if (!book) return;
-
-    if (book.isBorrowed) {
-      const success = this.libraryService.returnBook(bookId);
-      if (success) {
-        this.renderBooks();
-        await Modal.showSuccessMessage(`${book.getInfo()} has been returned.`);
-      }
-    } else {
-      const userId = await Modal.showBorrowModal(book.getInfo());
-      if (!userId) return;
-
-      const userValidation = Validation.validateUserId(userId);
-      if (!userValidation.isValid) {
-        Modal.showError(userValidation.errors.join("<br>"));
+    if (!book) {
+        console.error('Книга не знайдена:', bookId);
         return;
-      }
-
-      const user = this.libraryService.getUser(userId);
-      if (!user) {
-        Modal.showError("Користувача з таким ID не знайдено");
-        return;
-      }
-
-      if (!user.canBorrow()) {
-        Modal.showError("Користувач не може позичити більше 3 книг");
-        return;
-      }
-
-      const success = this.libraryService.borrowBook(bookId, userId);
-      if (success) {
-        this.renderBooks();
-        await Modal.showSuccessMessage(
-          `${book.getInfo()} has been borrowed by ${user.name}.`
-        );
-      } else {
-        Modal.showError("Не вдалося позичити книгу");
-      }
     }
-  }
+
+    const bookInstance = book instanceof Book ? book : Book.fromObject(book);
+
+    if (bookInstance.isBorrowed) {
+        const success = this.libraryService.returnBook(bookInstance.id);
+        if (success) {
+            this.renderBooks();
+            await Modal.showSuccessMessage(`${bookInstance.getInfo()} has been returned.`);
+        }
+    } else {
+        const userId = await Modal.showBorrowModal(bookInstance.getInfo());
+        if (!userId) return;
+
+        const userValidation = Validation.validateUserId(userId);
+        if (!userValidation.isValid) {
+            Modal.showError(userValidation.errors.join('<br>'));
+            return;
+        }
+
+        const user = this.libraryService.getUser(userId);
+        if (!user) {
+            Modal.showError('Користувача з таким ID не знайдено');
+            return;
+        }
+
+        const userInstance = user instanceof User ? user : User.fromObject(user);
+
+        if (!userInstance.canBorrow()) {
+            Modal.showError('Користувач не може позичити більше 3 книг');
+            return;
+        }
+
+        const success = this.libraryService.borrowBook(bookInstance.id, userInstance.id);
+        if (success) {
+            this.renderBooks();
+            this.renderUsers();
+            await Modal.showSuccessMessage(`${bookInstance.getInfo()} has been borrowed by ${userInstance.name}.`);
+        } else {
+            Modal.showError('Не вдалося позичити книгу');
+        }
+    }
+}
 }
 
 document.addEventListener("DOMContentLoaded", () => {

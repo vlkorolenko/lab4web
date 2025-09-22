@@ -1,4 +1,4 @@
-import { IBook } from "./models";
+import { Book, IBook, User } from "./models";
 import { Storage } from "./storage";
 
 export class Library<T extends { id: string }> {
@@ -6,6 +6,7 @@ export class Library<T extends { id: string }> {
 
   constructor(private storageKey: string) {
     this.loadFromStorage();
+    
   }
 
   add(item: T): void {
@@ -63,10 +64,32 @@ export class Library<T extends { id: string }> {
     Storage.save(this.storageKey, this.items);
   }
 
-  private loadFromStorage(): void {
-    const stored = Storage.load<T[]>(this.storageKey);
-    if (stored) {
-      this.items = stored;
+    private loadFromStorage(): void {
+        const stored = Storage.load<any[]>(this.storageKey);
+        if (stored) {
+            this.items = stored.map(item => {
+                if (this.storageKey === 'library_books') {
+                    return Book.fromObject(item) as unknown as T;
+                } else if (this.storageKey === 'library_users') {
+                    return User.fromObject(item) as unknown as T;
+                }
+                return item as T;
+            });
+        } else {
+            this.items = [];
+        }
     }
+
+    findAllWithInstances(predicate?: (item: T) => boolean): T[] {
+    const items = predicate ? this.items.filter(predicate) : [...this.items];
+    
+    return items.map(item => {
+        if (this.storageKey === 'library_books') {
+            return Book.fromObject(item) as unknown as T;
+        } else if (this.storageKey === 'library_users') {
+            return User.fromObject(item) as unknown as T;
+        }
+        return item;
+    });
   }
 }

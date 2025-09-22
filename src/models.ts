@@ -5,6 +5,9 @@ export interface IBook {
   year: number;
   isBorrowed: boolean;
   borrowedBy?: string;
+  getInfo(): string;
+  borrow(userId: string): void;
+  return(): void;
 }
 
 export class Book implements IBook {
@@ -29,6 +32,17 @@ export class Book implements IBook {
   return(): void {
     this.isBorrowed = false;
     this.borrowedBy = undefined;
+  }
+
+  static fromObject(obj: any): Book {
+    return new Book(
+        obj.id,
+        obj.title,
+        obj.author,
+        obj.year,
+        obj.isBorrowed,
+        obj.borrowedBy
+    );
   }
 }
 
@@ -70,5 +84,14 @@ export class User implements IUser {
 
   getInfo(): string {
     return `${this.id} ${this.name} (${this.email})`;
+  }
+
+  static fromObject(obj: any): User {
+    return new User(
+        obj.id,
+        obj.name,
+        obj.email,
+        obj.borrowedBooks || []
+    );  
   }
 }

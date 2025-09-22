@@ -14,12 +14,15 @@ export class LibraryService {
     this.bookLibrary.add(book);
   }
 
+
   getBook(id: string): Book | undefined {
-    return this.bookLibrary.getById(id);
+    const book = this.bookLibrary.getById(id);
+    return book ? Book.fromObject(book) : undefined;
   }
 
+
   getAllBooks(): Book[] {
-    return this.bookLibrary.findAll();
+    return this.bookLibrary.findAllWithInstances() as Book[];
   }
 
   getAvailableBooks(): Book[] {
@@ -35,11 +38,12 @@ export class LibraryService {
   }
 
   getUser(id: string): User | undefined {
-    return this.userLibrary.getById(id);
+    const user = this.userLibrary.getById(id);
+    return user ? User.fromObject(user) : undefined;
   }
 
   getAllUsers(): User[] {
-    return this.userLibrary.findAll();
+      return this.userLibrary.findAllWithInstances() as User[];
   }
 
   borrowBook(bookId: string, userId: string): boolean {
